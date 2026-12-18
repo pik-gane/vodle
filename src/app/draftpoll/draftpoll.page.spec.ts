@@ -43,6 +43,59 @@ describe('DraftpollPage', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  describe('option names', () => {
+    const open_draft = (options: any[]) => {
+      component.pid = undefined;
+      component.ready = false;
+      component.pd = {type: 'winner', language: 'en', title: 'Icecream', due_type: 'hour', options};
+      component.onDataReady();
+      component.pid = 'draft';
+      fixture.detectChanges();
+    };
+
+    it('rejects whitespace-only added options, displays the required error and blocks READY', () => {
+      open_draft([{name: 'Vanilla'}, {name: 'Chocolate'}]);
+      component.new_option();
+      const control = component.formGroup.get('option_name2');
+      const navigate = spyOn(TestBed.inject(Router), 'navigate');
+      spyOn(component, 'set_focus');
+
+      for (const value of ['     ', '\t\n', '\u00a0']) {
+        control.setValue(value);
+        control.markAsTouched();
+        component.set_option_name(2);
+        component.blur_option_name(2);
+        fixture.detectChanges();
+
+        expect(control.hasError('required')).withContext(JSON.stringify(value)).toBeTrue();
+        expect(component.pd.options[2].name).toBeUndefined();
+        const input = fixture.nativeElement.querySelector('[data-vodle-option-index="2"][data-vodle="option-name-input"]');
+        expect(input.closest('ion-item').nextElementSibling.querySelector('.error-message')).toBeTruthy();
+        expect(fixture.nativeElement.querySelector('[data-vodle="start-poll-button"]').disabled).toBeTrue();
+        component.ready_button_clicked();
+        expect(navigate).not.toHaveBeenCalled();
+      }
+
+      control.setValue('  Strawberry  ');
+      component.set_option_name(2);
+      fixture.detectChanges();
+      expect(control.valid).toBeTrue();
+      expect(component.pd.options[2].name).toBe('  Strawberry  ');
+      expect(fixture.nativeElement.querySelector('[data-vodle="start-poll-button"]').disabled).toBeFalse();
+      component.ready_button_clicked();
+      expect(navigate).toHaveBeenCalledWith(['/previewpoll/draft']);
+    });
+
+    it('rejects whitespace-only names already present in an edited draft', () => {
+      open_draft([{name: 'Vanilla'}, {name: '   '}]);
+      const control = component.formGroup.get('option_name1');
+      expect(control.hasError('required')).toBeTrue();
+      expect(component.formGroup.valid).toBeFalse();
+      expect(fixture.nativeElement.querySelector('[data-vodle="start-poll-button"]').disabled).toBeTrue();
+    });
+  });
+
   // a deployment being retired starts no new drafts (environment.handover)
   describe('the handover of a deployment', () => {
     beforeEach(() => {

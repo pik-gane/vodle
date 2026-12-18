@@ -991,7 +991,10 @@ export class DraftpollPage implements OnInit {
   }
 
   private add_option_inputs(i:number) {
-    this.formGroup.addControl('option_name' + i, new UntypedFormControl("", [Validators.required], [unique_name_validator$(this.existingOptionName$( 'option_name' + i))]));
+    this.formGroup.addControl('option_name' + i, new UntypedFormControl("", [
+      Validators.required,
+      (control: AbstractControl) => typeof control.value === 'string' && !control.value.trim() ? {required: true} : null
+    ], [unique_name_validator$(this.existingOptionName$( 'option_name' + i))]));
     this.formGroup.addControl('option_desc'+i, new UntypedFormControl(""));
     this.formGroup.addControl('option_url'+i, new UntypedFormControl("", Validators.pattern(this.G.urlRegex)));
     this.formGroup.addControl('option_amounts'+i, new UntypedFormControl(
