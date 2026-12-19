@@ -44,6 +44,40 @@ describe('DraftpollPage', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('CSV option import', () => {
+    it('imports escaped quotes without truncating fields or splitting quoted commas', () => {
+      const content = [
+        '"Option A","He said ""Hello"""',
+        '"A ""quoted"", name", "A ""quoted"", description", "https://example.com/a,b"',
+        '"Single ""option"""',
+        '"", "ignored"',
+        ''
+      ].join('\r\n');
+      component.pid = undefined;
+      component.ready = false;
+      component.pd = {type: 'winner', language: 'en', title: 'Icecream', due_type: 'hour', options: []};
+      component.onDataReady();
+      spyOn(FileReader.prototype, 'readAsText').and.callFake(function (this: FileReader) {
+        this.onload({target: {result: content}} as any);
+      });
+      component.detailstoggle = {checked: false} as any;
+
+      component.import_csv({target: {files: [new File([content], 'options.csv')]}} as any);
+
+      expect(component.pd.options).toEqual([
+        {name: 'Option A', desc: 'He said "Hello"'},
+        {name: 'A "quoted", name', desc: 'A "quoted", description', url: 'https://example.com/a,b'},
+        {name: 'Single "option"'}
+      ]);
+      expect(component.formGroup.get('option_desc0').value).toBe('He said "Hello"');
+      expect(component.formGroup.get('option_name1').value).toBe('A "quoted", name');
+      expect(component.formGroup.get('option_url1').value).toBe('https://example.com/a,b');
+      expect(component.detailstoggle.checked).toBeTrue();
+      expect(component.stage).toBe(10);
+      expect(component.option_stage).toBe(10);
+    });
+  });
+
   describe('option names', () => {
     const open_draft = (options: any[]) => {
       component.pid = undefined;

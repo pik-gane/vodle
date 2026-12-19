@@ -949,12 +949,9 @@ export class DraftpollPage implements OnInit {
     reader.onload = function (event) {
       const content = event.target.result as string;
       for (var row of content.split("\n")) {
-        // TODO: improve csv parser!
-        var cols = row.split(/\s*"\s*,\s*"\s*/);
+        var cols = Array.from(row.matchAll(/"((?:[^"]|"")*)"\s*(?:,|$)/g),
+          match => match[1].replace(/""/g, '"').trim());
         if (cols.length>0) {
-          cols[0] = cols[0].slice(cols[0].indexOf('"')+1);
-          cols[cols.length-1] = cols[cols.length-1].slice(0, cols[cols.length-1].indexOf('"'));
-          cols = cols.map(c => c.trim());
           if (cols[0] != "") {
             page.no_more();
             if (cols.length==1) { 
