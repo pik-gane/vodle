@@ -997,7 +997,7 @@ export class PollPage implements OnInit {
     if (this.weighted_delegation_allowed) {
       // the voter's own wap, whatever share of it they have given away: the
       // blend is shown beside the knob, not under it
-      return this.p.get_my_own_rating(oid) || this.G.S.default_wap;
+      return this.p.get_my_own_rating(oid) ?? this.G.S.default_wap;
     }
 
     if (this.delegate && !this.rate_yourself_toggle[oid]) {
