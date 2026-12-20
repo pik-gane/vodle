@@ -118,6 +118,10 @@ describe('PollPage', () => {
       expect(component.blended_wap('o1')).toBe(62);
     });
 
+    it('keeps an own wap of zero on the slider', () => {
+      expect(component.get_my_rating('o2')).toBe(0);
+    });
+
     it('draws the blend separately only once a share is actually out', () => {
       expect(component.wap_is_shared()).toBeTrue();
       (component as any).G.D.get_direct_delegation_map = () => new Map();
